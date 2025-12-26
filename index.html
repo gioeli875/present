@@ -1,0 +1,140 @@
+<style>
+    .present-wrap {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 2rem 0;
+    }
+    .present {
+        width: 140px;
+        height: 120px;
+        background: #c62828;
+        border-radius: 8px;
+        position: relative;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform-origin: 50% 10%;
+        transition: transform 400ms ease;
+    }
+    .present:hover {
+        transform: translateY(-6px);
+    }
+    .ribbon {
+        position: absolute;
+        width: 18px;
+        height: 140px;
+        background: #ffd54f;
+        left: 50%;
+        transform: translateX(-50%);
+        border-radius: 4px;
+    }
+    .cross {
+        position: absolute;
+        width: 140px;
+        height: 18px;
+        background: #ffd54f;
+        top: 50%;
+        transform: translateY(-50%);
+        border-radius: 4px;
+    }
+    .lid-opening {
+        transform: rotateX(60deg) translateY(-18px);
+    }
+    .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 60;
+    }
+    .modal {
+        background: white;
+        border-radius: 12px;
+        padding: 28px;
+        max-width: 560px;
+        width: 90%;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        text-align: center;
+    }
+    .modal h2 {
+        margin: 0 0 12px;
+        font-size: 1.4rem;
+    }
+    .close-btn {
+        margin-top: 16px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: 0;
+        background: #c62828;
+        color: white;
+        cursor: pointer;
+    }
+
+    /* --- extra shake while opening --- */
+    @keyframes wiggle {
+        0%   { transform: translateY(-6px) rotate(-1deg); }
+        50%  { transform: translateY(-6px) rotate(1deg); }
+        100% { transform: translateY(-6px) rotate(-1deg); }
+    }
+    .present.lid-opening {
+        animation: wiggle 250ms ease-in-out 2;   /* 2 quick wiggles */
+    }
+</style>
+
+<div class="present-wrap">
+    <div id="present" class="present" role="button" tabindex="0" aria-label="Open present">
+        <div class="ribbon"></div>
+        <div class="cross"></div>
+    </div>
+</div>
+
+<div id="modal-root"></div>
+
+<script type="module" client:load>
+    const present = document.getElementById('present');
+    const modalRoot = document.getElementById('modal-root');
+
+    function openModal() {
+        present.classList.add('lid-opening');
+
+        setTimeout(() => {
+            const overlay = document.createElement('div');
+            overlay.className = 'modal-overlay';
+
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+        <h2>Merry Christmas, baby 🎄</h2>
+        <p>I hope we have many more in the future. Thank you for the best Christmas present ever — hehhehe.</p>
+        <button class="close-btn">Close</button>
+      `;
+
+            overlay.appendChild(modal);
+            modalRoot.appendChild(overlay);
+
+            const closeBtn = modal.querySelector('.close-btn');
+            function close() {
+                overlay.remove();
+                present.classList.remove('lid-opening');
+                present.focus();
+            }
+            closeBtn.addEventListener('click', close);
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) close();
+            });
+        }, 350);
+    }
+
+    present.addEventListener('click', openModal);
+    present.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openModal();
+        }
+    });
+</script>
